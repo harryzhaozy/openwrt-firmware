@@ -52,8 +52,7 @@ jobs:
 
       - name: Switch Ubuntu APT mirror
         run: |
-          sudo grep -rlZ 'azure.archive.ubuntu.com' /etc/apt \\
-            | xargs -0 -r sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g'
+          sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g' /etc/apt/apt-mirrors.txt
 
       - name: Install host dependencies
         run: |
