@@ -61,7 +61,7 @@ jobs:
             gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
             libelf-dev libzstd-dev python3-setuptools python3-yaml python3-pyelftools \
             rsync swig unzip zlib1g-dev file wget curl xsltproc zstd \
-            ecj fastjar java-propose-classpath
+            ecj fastjar java-propose-classpath qemu-utils
           sudo timedatectl set-timezone "$TZ"
 
       - name: Checkout OpenWrt
