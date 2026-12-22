@@ -80,8 +80,9 @@ jobs:
         run: |
           cd openwrt
           cp ../config/config.seed .config
-          ./scripts/feeds install -a
-          ../scripts/add-packages.sh "$PROFILE" .config
+          #./scripts/feeds install -a
+          #../scripts/add-packages.sh "$PROFILE" .config
+           bash ../scripts/add-packages.sh "$PROFILE" .config
           make defconfig
           echo "---- Selected package summary ----"
           grep -E '^(CONFIG_TARGET|CONFIG_PACKAGE_(luci|sing-box|luci-app-passwall|qbittorrent|docker))' .config | head -n 160 || true
