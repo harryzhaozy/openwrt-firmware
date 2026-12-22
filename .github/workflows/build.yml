@@ -61,7 +61,7 @@ jobs:
 
       - name: Checkout OpenWrt
         run: |
-          git clone --depth 1 --branch "$OPENWRT_REF" https://github.com/openwrt/openwrt.git openwrt
+          git clone --single-branch --branch "$OPENWRT_REF" https://github.com/openwrt/openwrt.git openwrt
           cd openwrt
           echo "OpenWrt commit: $(git rev-parse HEAD)"
 
