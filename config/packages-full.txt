@@ -1,6 +1,6 @@
 # Third-party package selection for the full profile.
 # One OpenWrt package name per line. Only uncomment packages verified to exist
-# in the custom feed and matching OpenWrt 25.12.6 / x86_64.
+# in the custom feed and matching OpenWrt 25.12.7 / x86_64.
 #
 # Passwall and its components
 luci-app-passwall
@@ -18,8 +18,8 @@ tcping
 speedtestcli
 geoview
 #
-# LuCI apps
-luci-app-argon-config
+# LuCI apps and translations
+luci-i18n-argon-config-zh-cn
 luci-theme-argon
 luci-app-diskman
 luci-app-nfs
@@ -29,6 +29,11 @@ luci-app-systools
 luci-app-airconnect
 luci-app-accesscontrol
 luci-app-poweroffdevice
+# Traditional Adblock
+adblock
+luci-app-adblock
+luci-i18n-adblock-zh-cn
+# Utilities and LuCI apps
 luci-app-usb-printer
 #
 # Applications and dependencies
