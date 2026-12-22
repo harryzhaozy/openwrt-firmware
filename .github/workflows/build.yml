@@ -74,7 +74,6 @@ jobs:
           # Put Passwall feeds first so their package sources take precedence
           # over same-named packages in later feeds.
           {
-            printf '%s\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git'
             printf '%s\n' 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main'
             printf '%s\n' 'src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main'
             printf 'src-git %s %s;%s\n' "$CUSTOM_FEED_NAME" "$CUSTOM_FEED_URL" "$CUSTOM_FEED_REF"
@@ -89,17 +88,21 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Install Go toolchain from sbwml feed
+      - name: Replace OpenWrt Go package with sbwml default branch
         run: |
           cd openwrt
-          # Remove the Go package symlink installed from the stock OpenWrt
-          # packages feed, then install the package from sbwml's default branch.
-          ./scripts/feeds uninstall golang || true
-          ./scripts/feeds install -p sbwml_golang golang
-          test -L package/feeds/sbwml_golang/golang
-          test ! -e package/feeds/packages/golang
-          echo "---- Selected Go toolchain from sbwml default branch ----"
-          grep -E '^(GO_VERSION_MAJOR_MINOR|GO_VERSION_PATCH):=' package/feeds/sbwml_golang/golang/Makefile
+          # Replace the complete Go package directory, following sbwml's integration method.
+          # Track the repository default branch; do not pin 26.x or another release branch.
+          rm -rf feeds/packages/lang/golang
+          git clone --depth 1 https://github.com/sbwml/packages_lang_golang.git feeds/packages/lang/golang
+
+          # feeds install -a already created this symlink; its target path is unchanged.
+          test -L package/feeds/packages/golang
+          test -f feeds/packages/lang/golang/golang/Makefile
+          echo "---- Go version from sbwml default branch ----"
+          grep -E '^(GO_VERSION_MAJOR_MINOR|GO_VERSION_PATCH):=' feeds/packages/lang/golang/golang/Makefile
+          echo "---- Go host dependency package ----"
+          grep -E '^(PKG_NAME|PKG_BUILD_DEPENDS):=' feeds/packages/lang/golang/golang/Makefile
 
       - name: Configure firmware
         env:
@@ -180,7 +183,8 @@ jobs:
             printf 'Profile: %s\n' "${{ inputs.profile || 'base' }}"
             printf 'Custom feed URL: %s\n' "$CUSTOM_FEED_URL"
             printf 'Custom feed name: %s\n' "$CUSTOM_FEED_NAME"
-            for feed in sbwml_golang passwall_packages passwall_luci "$CUSTOM_FEED_NAME" packages luci routing telephony video; do
+            printf 'sbwml Go feed commit: %s\n' "$(git -C openwrt/feeds/packages/lang/golang rev-parse HEAD)"
+            for feed in passwall_packages passwall_luci "$CUSTOM_FEED_NAME" packages luci routing telephony video; do
               feed_path="openwrt/feeds/$feed"
               if git -C "$feed_path" rev-parse --verify HEAD >/dev/null 2>&1; then
                 printf 'Feed %s commit: %s\n' "$feed" "$(git -C "$feed_path" rev-parse HEAD)"
