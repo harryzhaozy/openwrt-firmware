@@ -1,6 +1,6 @@
 # Third-party package selection for the full profile.
-# One OpenWrt package name per line. Only uncomment packages verified to exist
-# in the custom feed and matching OpenWrt 25.12.7 / x86_64.
+# One OpenWrt package name per line. Packages are resolved across the Passwall,
+# custom, and official OpenWrt feeds for OpenWrt 25.12.7 / x86_64.
 #
 # Passwall and its components
 luci-app-passwall
