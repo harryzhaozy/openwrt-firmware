@@ -74,7 +74,7 @@ jobs:
           # Put Passwall feeds first so their package sources take precedence
           # over same-named packages in later feeds.
           {
-            printf '%s\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git;27.x'
+            printf '%s\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git'
             printf '%s\n' 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main'
             printf '%s\n' 'src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main'
             printf 'src-git %s %s;%s\n' "$CUSTOM_FEED_NAME" "$CUSTOM_FEED_URL" "$CUSTOM_FEED_REF"
@@ -89,16 +89,16 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Install Go 1.27 toolchain from sbwml feed
+      - name: Install Go toolchain from sbwml feed
         run: |
           cd openwrt
           # Remove the Go package symlink installed from the stock OpenWrt
-          # packages feed, then install the package from sbwml's 27.x feed.
+          # packages feed, then install the package from sbwml's default branch.
           ./scripts/feeds uninstall golang || true
           ./scripts/feeds install -p sbwml_golang golang
           test -L package/feeds/sbwml_golang/golang
           test ! -e package/feeds/packages/golang
-          echo "---- Selected Go toolchain ----"
+          echo "---- Selected Go toolchain from sbwml default branch ----"
           grep -E '^(GO_VERSION_MAJOR_MINOR|GO_VERSION_PATCH):=' package/feeds/sbwml_golang/golang/Makefile
 
       - name: Configure firmware
