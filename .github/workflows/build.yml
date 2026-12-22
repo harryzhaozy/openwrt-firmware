@@ -74,7 +74,7 @@ jobs:
           # Put Passwall feeds first so their package sources take precedence
           # over same-named packages in later feeds.
           {
-            printf '%s\\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git;27.x'
+            printf '%s\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git;27.x'
             printf '%s\n' 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main'
             printf '%s\n' 'src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main'
             printf 'src-git %s %s;%s\n' "$CUSTOM_FEED_NAME" "$CUSTOM_FEED_URL" "$CUSTOM_FEED_REF"
