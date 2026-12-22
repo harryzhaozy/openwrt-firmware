@@ -1,0 +1,42 @@
+# Third-party package selection for the full profile.
+# One OpenWrt package name per line. Only uncomment packages verified to exist
+# in the custom feed and matching OpenWrt 25.12.6 / x86_64.
+#
+# Passwall and its components
+luci-app-passwall
+luci-i18n-passwall-zh-cn
+chinadns-ng
+dns2socks
+ipt2socks
+hysteria
+shadowsocks-rust-sslocal
+shadowsocksr-libev-ssr-local
+shadowsocksr-libev-ssr-redir
+simple-obfs-client
+v2ray-plugin
+tcping
+speedtestcli
+geoview
+#
+# LuCI apps
+luci-app-argon-config
+luci-theme-argon
+luci-app-diskman
+luci-app-nfs
+luci-app-qbittorrent
+luci-app-quickstart
+luci-app-systools
+luci-app-airconnect
+luci-app-accesscontrol
+luci-app-poweroffdevice
+luci-app-usb-printer
+#
+# Applications and dependencies
+airconnect
+qbittorrent
+rblibtorrent
+quickstart
+taskd
+luci-lib-iform
+luci-lib-taskd
+luci-lib-xterm

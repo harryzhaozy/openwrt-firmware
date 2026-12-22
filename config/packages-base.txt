@@ -1,0 +1,2 @@
+# Base profile intentionally adds no third-party packages.
+# Keep the common system packages in config.seed.
