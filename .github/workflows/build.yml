@@ -50,6 +50,11 @@ jobs:
       - name: Checkout build configuration
         uses: actions/checkout@v4
 
+      - name: Switch Ubuntu APT mirror
+        run: |
+          sudo grep -rlZ 'azure.archive.ubuntu.com' /etc/apt \\
+            | xargs -0 -r sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g'
+
       - name: Install host dependencies
         run: |
           sudo apt-get update
