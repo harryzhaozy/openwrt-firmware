@@ -39,6 +39,8 @@ luci-app-usb-printer
 # Applications and dependencies
 airconnect
 qbittorrent
+qt6base
+qt6tools
 rblibtorrent
 quickstart
 taskd
