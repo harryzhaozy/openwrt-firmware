@@ -74,6 +74,7 @@ jobs:
           # Put Passwall feeds first so their package sources take precedence
           # over same-named packages in later feeds.
           {
+            printf '%s\\n' 'src-git sbwml_golang https://github.com/sbwml/packages_lang_golang.git;27.x'
             printf '%s\n' 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main'
             printf '%s\n' 'src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git;main'
             printf 'src-git %s %s;%s\n' "$CUSTOM_FEED_NAME" "$CUSTOM_FEED_URL" "$CUSTOM_FEED_REF"
@@ -88,130 +89,17 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Pin Xray to the OpenWrt Go toolchain
+      - name: Install Go 1.27 toolchain from sbwml feed
         run: |
           cd openwrt
-          # Xray 26.11.9 requires Go 1.27, while OpenWrt 25.12.7
-          # currently provides Go 1.26.12. Use the last verified
-          # Xray release compatible with Go 1.26 and keep source hash checks.
-          XRAY_MK="feeds/passwall_packages/xray-core/Makefile"
-          grep -q '^PKG_VERSION:=26.11.9
-      - name: Configure firmware
-        env:
-          PROFILE: ${{ inputs.profile || 'base' }}
-        run: |
-          cd openwrt
-          cp ../config/config.seed .config
-          bash ../scripts/add-packages.sh "$PROFILE" .config
-          make defconfig
-
-          echo "---- Verify packages from config.seed ----"
-          FAILED=0
-          while IFS= read -r line || [ -n "$line" ]; do
-            case "$line" in
-              CONFIG_PACKAGE_*=y)
-                pkg="${line#CONFIG_PACKAGE_}"
-                pkg="${pkg%=y}"
-                if ! grep -qx "CONFIG_PACKAGE_${pkg}=y" .config; then
-                  echo "::error::Base package unavailable or not selected: ${pkg}"
-                  FAILED=1
-                fi
-                ;;
-            esac
-          done < ../config/config.seed
-
-          echo "---- Verify packages from selected profile ----"
-          LIST="../config/packages-${PROFILE}.txt"
-          while IFS= read -r pkg || [ -n "$pkg" ]; do
-            pkg="${pkg%%#*}"
-            pkg="$(echo "$pkg" | xargs)"
-            [ -z "$pkg" ] && continue
-            if ! grep -qx "CONFIG_PACKAGE_${pkg}=y" .config; then
-              echo "::error::Profile package unavailable or not selected: ${pkg}"
-              FAILED=1
-            fi
-          done < "$LIST"
-
-          [ "$FAILED" -eq 0 ] || exit 1
-
-          echo "---- Verify image settings ----"
-          grep -E '^CONFIG_(TARGET_KERNEL_PARTSIZE|TARGET_ROOTFS_PARTSIZE|VMDK_IMAGES)=' .config
-          grep -qx 'CONFIG_TARGET_KERNEL_PARTSIZE=32' .config
-          grep -qx 'CONFIG_TARGET_ROOTFS_PARTSIZE=512' .config
-          grep -qx 'CONFIG_VMDK_IMAGES=y' .config
-
-          echo "---- Selected package summary ----"
-          grep -E '^(CONFIG_TARGET|CONFIG_PACKAGE_(luci|sing-box|luci-app-passwall|dnsmasq-full|adblock|qbittorrent|docker))' .config | head -n 180 || true
-
-      - name: Download sources
-        run: |
-          cd openwrt
-          make download -j"$(nproc)" || make download -j1 V=s
-
-      - name: Compile firmware
-        run: |
-          cd openwrt
-          make -j"$(nproc)" || make -j1 V=s
-
-      - name: Collect output
-        id: collect
-        run: |
-          set -e
-          OUT="openwrt/bin/targets/x86/64"
-          test -d "$OUT"
-          mkdir -p dist
-
-          find "$OUT" -maxdepth 1 -type f \
-            \( -name '*.img.gz' -o -name '*.vmdk' -o -name '*.vdi' \
-            -o -name '*.vhdx' -o -name '*.iso' -o -name '*.combined*' \
-            -o -name '*.manifest' -o -name 'sha256sums' -o -name '*.buildinfo' \) \
-            -exec cp -v {} dist/ \;
-
-          cp openwrt/.config dist/config.txt
-
-          {
-            printf 'OpenWrt ref: %s\n' "$OPENWRT_REF"
-            printf 'OpenWrt commit: %s\n' "$(git -C openwrt rev-parse HEAD)"
-            printf 'Profile: %s\n' "${{ inputs.profile || 'base' }}"
-            printf 'Custom feed URL: %s\n' "$CUSTOM_FEED_URL"
-            printf 'Custom feed name: %s\n' "$CUSTOM_FEED_NAME"
-            for feed in passwall_packages passwall_luci "$CUSTOM_FEED_NAME" packages luci routing telephony video; do
-              feed_path="openwrt/feeds/$feed"
-              if git -C "$feed_path" rev-parse --verify HEAD >/dev/null 2>&1; then
-                printf 'Feed %s commit: %s\n' "$feed" "$(git -C "$feed_path" rev-parse HEAD)"
-              fi
-            done
-          } > dist/BUILD-INFO.txt
-
-          (cd dist && sha256sum * > SHA256SUMS)
-          ls -lh dist
-
-      - name: Upload Actions artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: openwrt-x86-64-${{ inputs.profile || 'base' }}
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish GitHub Release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: firmware-${{ github.run_number }}
-          name: "OpenWrt x86/64 firmware #${{ github.run_number }}"
-          body: |
-            Automated OpenWrt x86/64 EFI + VMware VMDK + SquashFS build.
-            OpenWrt ref: `${{ env.OPENWRT_REF }}`
-            Profile: `${{ inputs.profile }}`
-          files: dist/*
-          generate_release_notes: true
- "$XRAY_MK"
-          sed -i \
-            -e 's/^PKG_VERSION:=26\.11\.9$/PKG_VERSION:=26.7.28/' \
-            -e 's/^PKG_HASH:=d5a47bed1b85e1cdfe3cb2f88a02e2db7144f0f8bee541d20b84fafa8fdf6c8d$/PKG_HASH:=a9afe86349c7bd3e6cae60125e62a5ada09d102e1a2760623e77c24a84dbfb46/' \
-            "$XRAY_MK"
-          grep -E '^PKG_(VERSION|HASH):=' "$XRAY_MK"
+          # Remove the Go package symlink installed from the stock OpenWrt
+          # packages feed, then install the package from sbwml's 27.x feed.
+          ./scripts/feeds uninstall golang || true
+          ./scripts/feeds install -p sbwml_golang golang
+          test -L package/feeds/sbwml_golang/golang
+          test ! -e package/feeds/packages/golang
+          echo "---- Selected Go toolchain ----"
+          grep -E '^(GO_VERSION_MAJOR_MINOR|GO_VERSION_PATCH):=' package/feeds/sbwml_golang/golang/Makefile
 
       - name: Configure firmware
         env:
@@ -292,7 +180,7 @@ jobs:
             printf 'Profile: %s\n' "${{ inputs.profile || 'base' }}"
             printf 'Custom feed URL: %s\n' "$CUSTOM_FEED_URL"
             printf 'Custom feed name: %s\n' "$CUSTOM_FEED_NAME"
-            for feed in passwall_packages passwall_luci "$CUSTOM_FEED_NAME" packages luci routing telephony video; do
+            for feed in sbwml_golang passwall_packages passwall_luci "$CUSTOM_FEED_NAME" packages luci routing telephony video; do
               feed_path="openwrt/feeds/$feed"
               if git -C "$feed_path" rev-parse --verify HEAD >/dev/null 2>&1; then
                 printf 'Feed %s commit: %s\n' "$feed" "$(git -C "$feed_path" rev-parse HEAD)"
@@ -322,4 +210,4 @@ jobs:
             OpenWrt ref: `${{ env.OPENWRT_REF }}`
             Profile: `${{ inputs.profile }}`
           files: dist/*
-          generate_release_notes: true
+          generate_release_notes: true\n
