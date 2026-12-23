@@ -189,10 +189,13 @@ jobs:
           [ "$FAILED" -eq 0 ] || exit 1
 
           echo "---- Verify image settings ----"
-          grep -E '^CONFIG_(TARGET_KERNEL_PARTSIZE|TARGET_ROOTFS_PARTSIZE|VMDK_IMAGES)=' .config
+          grep -E '^CONFIG_(TARGET_KERNEL_PARTSIZE|TARGET_ROOTFS_PARTSIZE)=' .config
           grep -qx 'CONFIG_TARGET_KERNEL_PARTSIZE=32' .config
           grep -qx 'CONFIG_TARGET_ROOTFS_PARTSIZE=512' .config
-          grep -qx 'CONFIG_VMDK_IMAGES=y' .config
+          if grep -qx 'CONFIG_VMDK_IMAGES=y' .config; then
+            echo '::error::VMDK image generation must remain disabled.'
+            exit 1
+          fi
 
           echo "---- Selected package summary ----"
           grep -E '^(CONFIG_TARGET|CONFIG_PACKAGE_(luci|sing-box|luci-app-passwall|dnsmasq-full|adblock|qbittorrent|docker))' .config | head -n 180 || true
@@ -218,8 +221,7 @@ jobs:
           mkdir -p dist
 
           find "$OUT" -maxdepth 1 -type f \
-            \( -name '*.img.gz' -o -name '*.vmdk' -o -name '*.vdi' \
-            -o -name '*.vhdx' -o -name '*.iso' -o -name '*.combined*' \
+            \( -name '*.img.gz' -o -name '*.iso' -o -name '*.combined*' \
             -o -name '*.manifest' -o -name 'sha256sums' -o -name '*.buildinfo' \) \
             -exec cp -v {} dist/ \;
 
@@ -258,7 +260,7 @@ jobs:
           tag_name: firmware-${{ github.run_number }}
           name: "OpenWrt x86/64 firmware #${{ github.run_number }}"
           body: |
-            Automated OpenWrt x86/64 EFI + VMware VMDK + SquashFS build.
+            Automated OpenWrt x86/64 EFI + SquashFS build.
             OpenWrt ref: `${{ env.OPENWRT_REF }}`
             Profile: `${{ inputs.profile }}`
           files: dist/*
