@@ -15,7 +15,6 @@ shadowsocksr-libev-ssr-redir
 simple-obfs-client
 v2ray-plugin
 tcping
-speedtestcli
 geoview
 #
 # LuCI apps and translations
@@ -35,6 +34,7 @@ luci-app-adblock
 luci-i18n-adblock-zh-cn
 # Utilities and LuCI apps
 luci-app-usb-printer
+speedtestcli
 #
 # Applications and dependencies
 airconnect
