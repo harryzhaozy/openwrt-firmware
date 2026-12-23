@@ -24,7 +24,6 @@ luci-app-diskman
 luci-app-nfs
 luci-app-qbittorrent
 luci-app-quickstart
-luci-app-systools
 luci-app-airconnect
 luci-app-accesscontrol
 luci-app-poweroffdevice
@@ -34,7 +33,6 @@ luci-app-adblock
 luci-i18n-adblock-zh-cn
 # Utilities and LuCI apps
 luci-app-usb-printer
-speedtestcli
 #
 # Applications and dependencies
 airconnect
@@ -42,6 +40,5 @@ qbittorrent
 rblibtorrent
 quickstart
 taskd
-luci-lib-iform
 luci-lib-taskd
 luci-lib-xterm
