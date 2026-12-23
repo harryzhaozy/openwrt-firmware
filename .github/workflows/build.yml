@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           cd openwrt
-          make -j"$(nproc)"
+          make -j"$(nproc)" || make -j1 V=s
 
       - name: Collect output
         id: collect
