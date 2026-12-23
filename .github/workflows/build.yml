@@ -110,7 +110,7 @@ jobs:
           for makefile in sorted(feed_dir.rglob("Makefile")):
               text = makefile.read_text(encoding="utf-8")
               version = re.search(
-                  r"(?m)^[ \\t]*PKG_VERSION[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)",
+                  r"(?m)^[ \t]*PKG_VERSION[ \t]*[:?+]?=[ \t]*([^\s#]+)",
                   text,
               )
               if not version or "-r" not in version.group(1):
@@ -118,7 +118,7 @@ jobs:
 
               checked += 1
               release = re.search(
-                  r"(?m)^([ \\t]*PKG_RELEASE[ \\t]*[:?+]?=)[^\\r\\n]*",
+                  r"(?m)^([ \t]*PKG_RELEASE[ \t]*[:?+]?=)[^\r\n]*",
                   text,
               )
               if not release:
