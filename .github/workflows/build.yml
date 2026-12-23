@@ -92,6 +92,48 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Normalize custom feed package releases
+        run: |
+          cd openwrt
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          feed_name = os.environ["CUSTOM_FEED_NAME"]
+          feed_dir = Path("feeds") / feed_name
+          if not feed_dir.is_dir():
+              raise SystemExit(f"Custom feed directory not found: {feed_dir}")
+
+          changed = 0
+          checked = 0
+          for makefile in sorted(feed_dir.rglob("Makefile")):
+              text = makefile.read_text(encoding="utf-8")
+              version = re.search(
+                  r"(?m)^[ \\t]*PKG_VERSION[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)",
+                  text,
+              )
+              if not version or "-r" not in version.group(1):
+                  continue
+
+              checked += 1
+              release = re.search(
+                  r"(?m)^([ \\t]*PKG_RELEASE[ \\t]*[:?+]?=)[^\\r\\n]*",
+                  text,
+              )
+              if not release:
+                  print(f"::warning::PKG_VERSION contains '-r' but PKG_RELEASE is absent: {makefile}")
+                  continue
+
+              updated = text[:release.start()] + release.group(1) + text[release.end():]
+              if updated != text:
+                  makefile.write_text(updated, encoding="utf-8")
+                  changed += 1
+                  print(f"Normalized PKG_RELEASE: {makefile}")
+
+          print(f"Custom feed scan complete: {checked} package(s) with '-r' in PKG_VERSION; {changed} Makefile(s) updated.")
+          PY
+
       - name: Replace OpenWrt Go package with sbwml default branch
         run: |
           cd openwrt
@@ -157,13 +199,15 @@ jobs:
 
       - name: Download sources
         run: |
+          set -euo pipefail
           cd openwrt
-          make download -j"$(nproc)" || make download -j1 V=s
+          make download -j"$(nproc)"
 
       - name: Compile firmware
         run: |
+          set -euo pipefail
           cd openwrt
-          make -j"$(nproc)" || make -j1 V=s
+          make -j"$(nproc)"
 
       - name: Collect output
         id: collect
