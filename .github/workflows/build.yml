@@ -192,6 +192,14 @@ jobs:
           grep -E '^CONFIG_(TARGET_KERNEL_PARTSIZE|TARGET_ROOTFS_PARTSIZE)=' .config
           grep -qx 'CONFIG_TARGET_KERNEL_PARTSIZE=32' .config
           grep -qx 'CONFIG_TARGET_ROOTFS_PARTSIZE=512' .config
+          if grep -qx 'CONFIG_TARGET_ROOTFS_EXT4FS=y' .config; then
+            echo '::error::EXT4 root filesystem generation must remain disabled.'
+            exit 1
+          fi
+          if ! grep -qx 'CONFIG_TARGET_ROOTFS_SQUASHFS=y' .config; then
+            echo '::error::SquashFS root filesystem must remain enabled.'
+            exit 1
+          fi
           if grep -qx 'CONFIG_VMDK_IMAGES=y' .config; then
             echo '::error::VMDK image generation must remain disabled.'
             exit 1
