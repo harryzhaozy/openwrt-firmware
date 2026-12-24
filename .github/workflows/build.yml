@@ -230,7 +230,7 @@ jobs:
 
           find "$OUT" -maxdepth 1 -type f \
             \( -name '*.img.gz' -o -name '*.iso' -o -name '*.combined*' \
-            -o -name '*.manifest' -o -name 'sha256sums' -o -name '*.buildinfo' \) \
+            -o -name '*.manifest' -o -name '*.buildinfo' \) \
             -exec cp -v {} dist/ \;
 
           cp openwrt/.config dist/config.txt
