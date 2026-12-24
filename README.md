@@ -13,7 +13,7 @@
 - 自定义软件源：`https://github.com/harryzhaozy/luci-packages.git`
 - 固件输出：`bin/targets/x86/64/`
 
-> 注意：你当前系统的包版本来自自定义构建环境。新固件必须使用同一 OpenWrt 分支、同一架构，并且自定义 feed 中确实包含对应包及其依赖。首次构建前建议先只启用 `base` 配置，确认工具链和 feed 正常，再逐步启用全部软件。
+
 
 
 
@@ -71,4 +71,4 @@ luci-packages/
 - 在手动触发且 `publish_release=true` 时创建 GitHub Release；
 - 生成 `sha256sums`。
 
-默认不自动覆盖设备，也不执行远程刷机。
+
