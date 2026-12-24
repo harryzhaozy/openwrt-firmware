@@ -27,9 +27,9 @@ luci-app-quickstart
 luci-app-airconnect
 luci-app-accesscontrol
 luci-app-poweroffdevice
-# luci-app-systools
-# luci-lib-iform
-# speedtestcli
+luci-app-systools
+luci-lib-iform
+speedtestcli
 # Traditional Adblock
 adblock
 luci-app-adblock
