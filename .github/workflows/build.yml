@@ -161,6 +161,9 @@ jobs:
           # Include repository-managed custom root filesystem files.
           mkdir -p files
           cp -a ../files/. files/
+          # GitHub's file API stores new files as non-executable; restore the
+          # executable bit required by OpenWrt's first-boot uci-defaults runner.
+          chmod 0755 files/etc/uci-defaults/99-set-lan-ip
           test -x files/etc/uci-defaults/99-set-lan-ip
 
           bash ../scripts/add-packages.sh "$PROFILE" .config
